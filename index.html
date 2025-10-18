@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestor de Usuarios</title>
+  </head>
+  <body>
+    <h1>Gestor de Usuarios</h1>
+
+    <form id="userForm">
+      <input type="text" id="nombre" name="name" placeholder="Nombre" />
+      <input type="number" id="edad" name="age" placeholder="Edad" />
+      <input type="text" id="rol" name="rol" placeholder="Rol" />
+      <button type="submit" id="btnForm">Agregar</button>
+    </form>
+
+    <hr />
+
+    <input type="text" id="search" placeholder="Buscar usuario..." />
+    <select id="sortOrder">
+      <option value="">Todos</option>
+      <option value="asc">Edad: Ascendente</option>
+      <option value="desc">Edad: Descendente</option>
+    </select>
+
+    <p id="stats"></p>
+    <ul id="userList"></ul>
+
+    <script src="script.js"></script>
+  </body>
+</html>
