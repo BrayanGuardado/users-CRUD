@@ -1,3 +1,7 @@
+// =====================
+// 🔹 Estado Global
+// =====================
+
 let users = localStorage.getItem("users")
   ? JSON.parse(localStorage.getItem("users"))
   : [];
@@ -15,6 +19,10 @@ const renderStats = document.getElementById("stats");
 const filterByAge = document.getElementById("sortOrder");
 
 let userIDToEdit = null;
+
+// =====================
+// 🔹 Eventos principales
+// =====================
 
 form.addEventListener("submit", function (e) {
   e.preventDefault();
@@ -36,8 +44,6 @@ form.addEventListener("submit", function (e) {
     addUser(data);
   }
   this.reset();
-  userIDToEdit = null;
-  btnForm.textContent = "Agregar";
   syncStorage();
 });
 
@@ -67,16 +73,53 @@ filterByAge.addEventListener("change", function (e) {
   }
 });
 
+// =====================
+// 🔹 Funciones de Lógica (CRUD, validaciones, etc.)
+// =====================
+
 function addUser(data) {
-  const newUsar = {
+  const newUser = {
     ...data,
     id: countID,
   };
   countID++;
-  users.push(newUsar);
+  users.push(newUser);
   renderUI(users);
   syncStorage();
 }
+
+function deleteUser(userID) {
+  users = users.filter(({ id }) => id !== userID);
+  renderUI(users);
+  syncStorage();
+}
+
+function activeEditUser(userID) {
+  const user = users.find(({ id }) => id === userID);
+  if (!user) {
+    alert("Usuario no encontrado");
+    return;
+  }
+
+  Object.entries(user).forEach(([key, value]) => {
+    const input = form.elements[key];
+    if (input) input.value = value;
+  });
+
+  userIDToEdit = userID;
+  btnForm.textContent = "Guardar cambios";
+}
+
+function editUser(userID) {
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData);
+  users = users.map((u) => (u.id === userID ? { ...u, ...data } : u));
+  renderUI(users);
+}
+
+// =====================
+// 🔹 Funciones de UI (render, mensajes, estadísticas)
+// =====================
 
 function renderUI(usersData) {
   userList.innerHTML = "";
@@ -116,35 +159,6 @@ function updateStats() {
   );
 }
 
-function deleteUser(userID) {
-  users = users.filter(({ id }) => id !== userID);
-  renderUI(users);
-  syncStorage();
-}
-
-function editUser(userID) {
-  const formData = new FormData(form);
-  const data = Object.fromEntries(formData);
-  users = users.map((u) => (u.id === userID ? { ...u, ...data } : u));
-  renderUI(users);
-}
-
-function activeEditUser(userID) {
-  const user = users.find(({ id }) => id === userID);
-  if (!user) {
-    alert("Usuario no encontrado");
-    return;
-  }
-
-  Object.entries(user).forEach(([key, value]) => {
-    const input = form.elements[key];
-    if (input) input.value = value;
-  });
-
-  userIDToEdit = userID;
-  btnForm.textContent = "Guardar cambios";
-}
-
 function handleStats(text, color = "black") {
   renderStats.textContent = text;
   renderStats.style.color = color;
@@ -153,6 +167,8 @@ function handleStats(text, color = "black") {
 function syncStorage() {
   localStorage.setItem("users", JSON.stringify(users));
   localStorage.setItem("id", countID);
+  userIDToEdit = null;
+  btnForm.textContent = "Agregar";
 }
 
 renderUI(users);
